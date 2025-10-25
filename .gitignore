@@ -59,3 +59,10 @@ coverage.xml
 
 # Local configuration
 config/config.json
+
+# Node.js
+node_modules/
+package-lock.json
+
+# Backup files
+*.backup

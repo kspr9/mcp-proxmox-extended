@@ -175,6 +175,58 @@ class ProxmoxServer {
             type: 'object',
             properties: {}
           }
+        },
+        {
+          name: 'proxmox_start_vm',
+          description: 'Start a virtual machine or container',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              node: { type: 'string', description: 'Node name where VM is located' },
+              vmid: { type: 'string', description: 'VM ID number' },
+              type: { type: 'string', enum: ['qemu', 'lxc'], description: 'VM type', default: 'qemu' }
+            },
+            required: ['node', 'vmid']
+          }
+        },
+        {
+          name: 'proxmox_stop_vm',
+          description: 'Force stop a virtual machine or container',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              node: { type: 'string', description: 'Node name where VM is located' },
+              vmid: { type: 'string', description: 'VM ID number' },
+              type: { type: 'string', enum: ['qemu', 'lxc'], description: 'VM type', default: 'qemu' }
+            },
+            required: ['node', 'vmid']
+          }
+        },
+        {
+          name: 'proxmox_shutdown_vm',
+          description: 'Gracefully shutdown a virtual machine or container',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              node: { type: 'string', description: 'Node name where VM is located' },
+              vmid: { type: 'string', description: 'VM ID number' },
+              type: { type: 'string', enum: ['qemu', 'lxc'], description: 'VM type', default: 'qemu' }
+            },
+            required: ['node', 'vmid']
+          }
+        },
+        {
+          name: 'proxmox_reboot_vm',
+          description: 'Reboot a virtual machine or container',
+          inputSchema: {
+            type: 'object',
+            properties: {
+              node: { type: 'string', description: 'Node name where VM is located' },
+              vmid: { type: 'string', description: 'VM ID number' },
+              type: { type: 'string', enum: ['qemu', 'lxc'], description: 'VM type', default: 'qemu' }
+            },
+            required: ['node', 'vmid']
+          }
         }
       ]
     }));
@@ -204,7 +256,19 @@ class ProxmoxServer {
             
           case 'proxmox_get_cluster_status':
             return await this.getClusterStatus();
-            
+
+          case 'proxmox_start_vm':
+            return await this.startVM(args.node, args.vmid, args.type);
+
+          case 'proxmox_stop_vm':
+            return await this.stopVM(args.node, args.vmid, args.type);
+
+          case 'proxmox_shutdown_vm':
+            return await this.shutdownVM(args.node, args.vmid, args.type);
+
+          case 'proxmox_reboot_vm':
+            return await this.rebootVM(args.node, args.vmid, args.type);
+
           default:
             throw new Error(`Unknown tool: ${name}`);
         }
@@ -529,11 +593,111 @@ class ProxmoxServer {
     }
   }
 
+  async startVM(node, vmid, type = 'qemu') {
+    try {
+      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/start`, 'POST');
+
+      const typeIcon = type === 'qemu' ? '🖥️' : '📦';
+      let output = `✅ ${typeIcon} **VM ${vmid} Start Requested**\n\n`;
+      output += `• **Node**: ${node}\n`;
+      output += `• **VM ID**: ${vmid}\n`;
+      output += `• **Type**: ${type.toUpperCase()}\n`;
+      output += `• **Action**: Start command sent successfully\n\n`;
+      output += `*Note: VM startup may take a few moments. Use proxmox_get_vm_status to check current status.*`;
+
+      return {
+        content: [{ type: 'text', text: output }]
+      };
+    } catch (error) {
+      return {
+        content: [{
+          type: 'text',
+          text: `❌ **Failed to start VM ${vmid}**\n\nError: ${error.message}`
+        }]
+      };
+    }
+  }
+
+  async stopVM(node, vmid, type = 'qemu') {
+    try {
+      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/stop`, 'POST');
+
+      const typeIcon = type === 'qemu' ? '🖥️' : '📦';
+      let output = `⚠️ ${typeIcon} **VM ${vmid} Force Stop Requested**\n\n`;
+      output += `• **Node**: ${node}\n`;
+      output += `• **VM ID**: ${vmid}\n`;
+      output += `• **Type**: ${type.toUpperCase()}\n`;
+      output += `• **Action**: Force stop command sent (immediate termination)\n\n`;
+      output += `*Warning: This is a hard stop, equivalent to pulling the power cord.*`;
+
+      return {
+        content: [{ type: 'text', text: output }]
+      };
+    } catch (error) {
+      return {
+        content: [{
+          type: 'text',
+          text: `❌ **Failed to stop VM ${vmid}**\n\nError: ${error.message}`
+        }]
+      };
+    }
+  }
+
+  async shutdownVM(node, vmid, type = 'qemu') {
+    try {
+      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/shutdown`, 'POST');
+
+      const typeIcon = type === 'qemu' ? '🖥️' : '📦';
+      let output = `✅ ${typeIcon} **VM ${vmid} Shutdown Requested**\n\n`;
+      output += `• **Node**: ${node}\n`;
+      output += `• **VM ID**: ${vmid}\n`;
+      output += `• **Type**: ${type.toUpperCase()}\n`;
+      output += `• **Action**: Graceful shutdown command sent\n\n`;
+      output += `*Note: VM will shutdown gracefully. This may take time as services stop cleanly.*`;
+
+      return {
+        content: [{ type: 'text', text: output }]
+      };
+    } catch (error) {
+      return {
+        content: [{
+          type: 'text',
+          text: `❌ **Failed to shutdown VM ${vmid}**\n\nError: ${error.message}`
+        }]
+      };
+    }
+  }
+
+  async rebootVM(node, vmid, type = 'qemu') {
+    try {
+      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/reboot`, 'POST');
+
+      const typeIcon = type === 'qemu' ? '🖥️' : '📦';
+      let output = `🔄 ${typeIcon} **VM ${vmid} Reboot Requested**\n\n`;
+      output += `• **Node**: ${node}\n`;
+      output += `• **VM ID**: ${vmid}\n`;
+      output += `• **Type**: ${type.toUpperCase()}\n`;
+      output += `• **Action**: Reboot command sent\n\n`;
+      output += `*Note: VM will reboot gracefully. Monitor status to see when it comes back online.*`;
+
+      return {
+        content: [{ type: 'text', text: output }]
+      };
+    } catch (error) {
+      return {
+        content: [{
+          type: 'text',
+          text: `❌ **Failed to reboot VM ${vmid}**\n\nError: ${error.message}`
+        }]
+      };
+    }
+  }
+
   formatUptime(seconds) {
     const days = Math.floor(seconds / 86400);
     const hours = Math.floor((seconds % 86400) / 3600);
     const minutes = Math.floor((seconds % 3600) / 60);
-    
+
     if (days > 0) {
       return `${days}d ${hours}h ${minutes}m`;
     } else if (hours > 0) {
