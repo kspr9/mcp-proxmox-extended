@@ -1,9 +1,17 @@
 {
   "name": "mcp-proxmox-server",
   "version": "1.0.0",
-  "description": "MCP server for Proxmox virtualization management",
+  "description": "Extended MCP server for Proxmox with VM/CT lifecycle control (11 tools: monitoring + start/stop/shutdown/reboot)",
   "main": "index.js",
   "type": "module",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/kspr9/mcp-proxmox-extended.git"
+  },
+  "homepage": "https://github.com/kspr9/mcp-proxmox-extended#readme",
+  "bugs": {
+    "url": "https://github.com/kspr9/mcp-proxmox-extended/issues"
+  },
   "scripts": {
     "start": "node index.js",
     "dev": "node --watch index.js"

@@ -1,10 +1,15 @@
-# 🚀 Proxmox MCP Server (Node.js Edition)
+# 🚀 Proxmox MCP Server Extended (Node.js Edition with VM Control)
 
 A Node.js-based Model Context Protocol (MCP) server for interacting with Proxmox hypervisors, providing a clean interface for managing nodes, VMs, and containers with configurable permission levels.
 
 ## 🙏 Credits
 
-This project is based on the original Python implementation by [canvrno/ProxmoxMCP](https://github.com/canvrno/ProxmoxMCP). This Node.js version maintains the same core functionality while adapting it for JavaScript/Node.js environments and adding configurable permission management.
+This project extends [gilby125/mcp-proxmox](https://github.com/gilby125/mcp-proxmox) with VM/CT control operations (start, stop, shutdown, reboot).
+
+**Project Evolution:**
+- **Original**: [canvrno/ProxmoxMCP](https://github.com/canvrno/ProxmoxMCP) - Python implementation
+- **Node.js Port**: [gilby125/mcp-proxmox](https://github.com/gilby125/mcp-proxmox) - Complete rewrite to Node.js with permission management
+- **Extended (This Project)**: Added VM/CT lifecycle control operations for infrastructure automation
 
 ## 🔄 Changes from Original
 
@@ -21,6 +26,21 @@ This project is based on the original Python implementation by [canvrno/ProxmoxM
 - 📝 **Better Error Handling**: Clear permission warnings and graceful degradation
 - 🔧 **Auto Environment Loading**: Automatically loads `.env` files from parent directories
 
+## 🆕 Extensions in This Fork
+
+**New VM/CT Control Operations:**
+- 🚀 **proxmox_start_vm**: Start virtual machines and containers
+- ⛔ **proxmox_stop_vm**: Force stop (immediate termination)
+- 🛑 **proxmox_shutdown_vm**: Graceful shutdown with service cleanup
+- 🔄 **proxmox_reboot_vm**: Reboot VMs and containers
+
+**Why This Matters:**
+- Enables agentic infrastructure automation (n8n, Claude workflows)
+- Full VM/CT lifecycle management through MCP protocol
+- Critical for self-managing homelab systems
+
+**Total Tools**: 11 (7 monitoring + 4 control operations)
+
 ## 🏗️ Built With
 
 - [Node.js](https://nodejs.org/) - JavaScript runtime
@@ -33,6 +53,7 @@ This project is based on the original Python implementation by [canvrno/ProxmoxM
 - 🛠️ Built with the official MCP SDK for Node.js
 - 🔐 Secure token-based authentication with Proxmox
 - 🖥️ Comprehensive node and VM management
+- 🎮 **VM/CT Lifecycle Control**: Start, stop, shutdown, and reboot operations
 - 💻 VM console command execution (elevated mode)
 - 📊 Real-time resource monitoring
 - 🎨 Rich markdown-formatted output
@@ -61,8 +82,8 @@ Before starting, ensure you have:
 
 1. Clone and set up:
    ```bash
-   git clone https://github.com/gilby125/mcp-proxmox.git
-   cd mcp-proxmox
+   git clone https://github.com/kspr9/mcp-proxmox-extended.git
+   cd mcp-proxmox-extended
    npm install
    ```
 
@@ -303,6 +324,82 @@ Execute a shell command on a virtual machine via Proxmox API (requires elevated 
   - For LXC: Direct execution via Proxmox API
   - Appropriate API token permissions
 
+### proxmox_start_vm
+Start a virtual machine or container.
+
+- Parameters:
+  - `node` (string, required): Node name where VM is located
+  - `vmid` (string, required): VM ID number
+  - `type` (string, optional): VM type ('qemu', 'lxc'), default: 'qemu'
+- Example Response:
+  ```
+  ✅ 🖥️ **VM 116 Start Requested**
+
+  • **Node**: proxmox
+  • **VM ID**: 116
+  • **Type**: LXC
+  • **Action**: Start command sent successfully
+
+  *Note: VM startup may take a few moments. Use proxmox_get_vm_status to check current status.*
+  ```
+
+### proxmox_stop_vm
+Force stop a virtual machine or container (immediate termination, like pulling power cord).
+
+- Parameters:
+  - `node` (string, required): Node name where VM is located
+  - `vmid` (string, required): VM ID number
+  - `type` (string, optional): VM type ('qemu', 'lxc'), default: 'qemu'
+- Example Response:
+  ```
+  ⚠️ 📦 **VM 116 Force Stop Requested**
+
+  • **Node**: proxmox
+  • **VM ID**: 116
+  • **Type**: LXC
+  • **Action**: Force stop command sent (immediate termination)
+
+  *Warning: This is a hard stop, equivalent to pulling the power cord.*
+  ```
+
+### proxmox_shutdown_vm
+Gracefully shutdown a virtual machine or container with proper service cleanup.
+
+- Parameters:
+  - `node` (string, required): Node name where VM is located
+  - `vmid` (string, required): VM ID number
+  - `type` (string, optional): VM type ('qemu', 'lxc'), default: 'qemu'
+- Example Response:
+  ```
+  ✅ 📦 **VM 116 Shutdown Requested**
+
+  • **Node**: proxmox
+  • **VM ID**: 116
+  • **Type**: LXC
+  • **Action**: Graceful shutdown command sent
+
+  *Note: VM will shutdown gracefully. This may take time as services stop cleanly.*
+  ```
+
+### proxmox_reboot_vm
+Reboot a virtual machine or container.
+
+- Parameters:
+  - `node` (string, required): Node name where VM is located
+  - `vmid` (string, required): VM ID number
+  - `type` (string, optional): VM type ('qemu', 'lxc'), default: 'qemu'
+- Example Response:
+  ```
+  🔄 📦 **VM 116 Reboot Requested**
+
+  • **Node**: proxmox
+  • **VM ID**: 116
+  • **Type**: LXC
+  • **Action**: Reboot command sent
+
+  *Note: VM will reboot gracefully. Monitor status to see when it comes back online.*
+  ```
+
 ## 👨‍💻 Development
 
 ### Development Commands
@@ -336,8 +433,8 @@ echo '{"jsonrpc": "2.0", "id": 1, "method": "tools/call", "params": {"name": "pr
 ## 📁 Project Structure
 
 ```
-mcp-proxmox/
-├── index.js                  # Main MCP server implementation
+mcp-proxmox-extended/
+├── index.js                  # Main MCP server implementation (11 tools)
 ├── package.json             # Node.js dependencies and scripts
 ├── package-lock.json        # Dependency lock file
 ├── .env                     # Environment configuration (not in git)
