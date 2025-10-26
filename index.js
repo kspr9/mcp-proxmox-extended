@@ -595,7 +595,7 @@ class ProxmoxServer {
 
   async startVM(node, vmid, type = 'qemu') {
     try {
-      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/start`, 'POST');
+      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/start`, 'POST', {});
 
       const typeIcon = type === 'qemu' ? '🖥️' : '📦';
       let output = `✅ ${typeIcon} **VM ${vmid} Start Requested**\n\n`;
@@ -620,7 +620,7 @@ class ProxmoxServer {
 
   async stopVM(node, vmid, type = 'qemu') {
     try {
-      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/stop`, 'POST');
+      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/stop`, 'POST', {});
 
       const typeIcon = type === 'qemu' ? '🖥️' : '📦';
       let output = `⚠️ ${typeIcon} **VM ${vmid} Force Stop Requested**\n\n`;
@@ -645,7 +645,7 @@ class ProxmoxServer {
 
   async shutdownVM(node, vmid, type = 'qemu') {
     try {
-      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/shutdown`, 'POST');
+      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/shutdown`, 'POST', {});
 
       const typeIcon = type === 'qemu' ? '🖥️' : '📦';
       let output = `✅ ${typeIcon} **VM ${vmid} Shutdown Requested**\n\n`;
@@ -670,7 +670,7 @@ class ProxmoxServer {
 
   async rebootVM(node, vmid, type = 'qemu') {
     try {
-      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/reboot`, 'POST');
+      await this.proxmoxRequest(`/nodes/${node}/${type}/${vmid}/status/reboot`, 'POST', {});
 
       const typeIcon = type === 'qemu' ? '🖥️' : '📦';
       let output = `🔄 ${typeIcon} **VM ${vmid} Reboot Requested**\n\n`;
